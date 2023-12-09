@@ -1,0 +1,12 @@
+readme: 0
+comment: 5
+fp ops: 2.5
+compile no warn: 2.5
+read/write: 0
+char dev: 0
+buffer alloc/free: 0
+mmap: 0
+workqueue delay: 0
+workqueue handler: 0
+case 1 study: 0
+case 2 study: 0
