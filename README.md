@@ -1,2 +1,65 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-24ddc0f5d75046c5622901739e7c5dd533143b0c8e959d652212380cedb1ea36.svg)](https://classroom.github.com/a/V8dS5v7Z)
 # MP3-PageFaultProfiler
+
+Your Name: Ander Liu
+
+Your NetID: anderdl2
+
+## REGISTRATION
+1. use `list_for_each_entry()` to check whether the PID is repeated
+2. if the PCB list is empty, create a work queue job
+3. initialize a new struct and insert it into the list to register the process
+
+## UNREGISTRATION
+1. use `list_for_each_entry()` to find the calling task
+2. use `list_del()` to remove the task from the list
+3. use `kfree()` to free the allocated memory
+4. if the PCB list is empty, delete the work queue job as well
+
+## Data structure - Augment version of Process Control Block (PCB)
+* system API used: `<linux/sched.h>`
+* In Linux, `task_struct` is used as PCB
+* In addition, these PCBs are indexed by PID to create a linked list
+  * system API used: `<linux/list.h>`
+  * add: `list_add()`
+  * delete: `list_del()`
+  * iteration: `list_for_each_entry()`
+  * initiate a new linked list head: `LIST_HEAD()`
+  * Initialize a list_head structure: `INIT_LIST_HEAD()`
+  * check if a list is empty: `list_empty()`
+
+## Workqueue
+* system API used: `<linux/workqueue.h>`
+* Create a custom workqueue: `create_workqueue()`
+* Delete a custom workqueue: `destroy_workqueue()`
+* Initialize a delayed work: `INIT_DELAYED_WORK()`
+* Delete work queue job: `cancel_delayed_work_sync()`
+* `profile_work_fn()` is the work function that the module wants to schedule in the workqueue
+### profile_work_fn()
+* use `queue_delayed_work()` to make the work function be scheduled again after another 50ms.
+* use `get_cpu_use()` from `"mp3_given.h"` to query the CPU time and page fault for the given PID.
+* use `list_for_each_entry()` to iterate all processes, and record the result in the memory buffer.
+
+## Proc Filesystem
+* system API used: `<linux/proc_fs.h>`  and `<linux/seq_file.h>`
+* I created a function called `_create_procfs()` to handle the creation of proc entries, and another function called `_remove_procfs()` to handle the destruction.
+* use `seq_file` to make handling read callback easier
+* `status_seq_show()` is the read callback function
+* `status_proc_write()` is the read callback function
+### _create_procfs()
+* use `proc_mkdir_mode()` to create a Proc Filesystem folder `/proc/mp3`
+* use `proc_create()` to create a Proc Filesystem folder `/proc/mp3`
+### _remove_procfs()
+* use `remove_proc_entry()` to remove the proc file entry
+### status_seq_show()
+* use `seq_printf()` to print to the `seq_file`, and `seq_file` will handle the rest of Proc file operation
+### status_proc_write()
+* First, use `copy_from_user()` to read data from the user space
+* In order to parse the message, use `strsep()` in `<linux/string.h>` to seperate the message by ' '
+* And then, use `kstrtoint()` to parse the decimal string
+* Finally, call the corresponding function according to the operation character 
+
+## Mutex & Slab
+* system API used: `<linux/mutex.h>` and `<linux/slab.h>`
+* use `mutex_lock()` and `mutex_unlock()` to lock and unlock the mutex
+* use `kmalloc()` and `kfree()` to allocate or free memory
