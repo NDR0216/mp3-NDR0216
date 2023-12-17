@@ -5,6 +5,17 @@ Your Name: Ander Liu
 
 Your NetID: anderdl2
 
+## Analysis
+### Case Study 1: Thrasing and Locality
+* Process 3 & 4 has only 75% page fault count of process 1 & 2. This is because process 4 has locality-based memory access, and it might keep reading the same page. Therefore, there would be fewer page faults occur.
+* Besides, the completion time is slightly smaller in process 3 & 4 case
+
+### Case Study 2. Multiprogramming
+* QEMU with (4GB memory, 2GB swap, 2 cores): N = [5, 11, 16, 20, 22]
+* Running multiple processes simultaneously would increase the usage of the CPU initially. However, when more and more processes are accessing the memory, the page frame available per process decreases, which causes more time would be spent on page fault.
+* The total utilization increases as N becomes larger and larger until N=16, but after N=16, CPU utilization starts decreasing due to the memory constraint.
+* The completion time is almost the same before N=16, which means that more idle CPU resource has been used. However, after N=16, it hits the memory constraint, so the completion time increases drastically.
+
 ## REGISTRATION
 1. use `list_for_each_entry()` to check whether the PID is repeated
 2. if the PCB list is empty, create a work queue job
