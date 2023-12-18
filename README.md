@@ -22,12 +22,17 @@ Your NetID: anderdl2
 * In order to disable the system swapping out pages, use `SetPageReserved()` & `ClearPageReserved()` to set/reset the PG_reserved bit.
 
 ## character device driver
-* system API used: `<linux/fs.h>` & `<linux/cdev.h>`
+* system API used: `<linux/fs.h>` & `<linux/cdev.h>` & `<linux/mm.h>`
 * create device number struct: `MKDEV()`
 * register device number: `register_chrdev_region()`
 * Initialize: `cdev_init()`
 * Add character device to system: `cdev_add()`
 * Remove character device from system: `cdev_del()`
+* `_cdev_mmap()` is the memory mapping callback function
+### _cdev_mmap()
+1. use `vmalloc_to_pfn()` to get the **physical** page frame number of a **kernel** **virtual** address
+2. use `remap_pfn_range()` to remap a **physical** page frame number to **userspace** **virtual** memory
+
 
 ## REGISTRATION
 1. use `list_for_each_entry()` to check whether the PID is repeated
@@ -69,7 +74,7 @@ Your NetID: anderdl2
 * I created a function called `_create_procfs()` to handle the creation of proc entries, and another function called `_remove_procfs()` to handle the destruction.
 * use `seq_file` to make handling read callback easier
 * `status_seq_show()` is the read callback function
-* `status_proc_write()` is the read callback function
+* `status_proc_write()` is the write callback function
 ### _create_procfs()
 * use `proc_mkdir_mode()` to create a Proc Filesystem folder `/proc/mp3`
 * use `proc_create()` to create a Proc Filesystem folder `/proc/mp3`
