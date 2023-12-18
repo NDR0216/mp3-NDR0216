@@ -16,6 +16,19 @@ Your NetID: anderdl2
 * The total utilization increases as N becomes larger and larger until N=16, but after N=16, CPU utilization starts decreasing due to the memory constraint.
 * The completion time is almost the same before N=16, which means that more idle CPU resource has been used. However, after N=16, it hits the memory constraint, so the completion time increases drastically.
 
+## Virtual Memory
+* system API used: `<linux/vmalloc.h>`
+* use `vzalloc()` and `vfree()` to allocate or free virtual memory
+* In order to disable the system swapping out pages, use `SetPageReserved()` & `ClearPageReserved()` to set/reset the PG_reserved bit.
+
+## character device driver
+* system API used: `<linux/fs.h>` & `<linux/cdev.h>`
+* create device number struct: `MKDEV()`
+* register device number: `register_chrdev_region()`
+* Initialize: `cdev_init()`
+* Add character device to system: `cdev_add()`
+* Remove character device from system: `cdev_del()`
+
 ## REGISTRATION
 1. use `list_for_each_entry()` to check whether the PID is repeated
 2. if the PCB list is empty, create a work queue job
@@ -35,7 +48,7 @@ Your NetID: anderdl2
   * add: `list_add()`
   * delete: `list_del()`
   * iteration: `list_for_each_entry()`
-  * initiate a new linked list head: `LIST_HEAD()`
+  * Initialize a new linked list head: `LIST_HEAD()`
   * Initialize a list_head structure: `INIT_LIST_HEAD()`
   * check if a list is empty: `list_empty()`
 
